@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow - Smart Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a0ca3;
+      --secondary: #FFFFFF;
+      --text: #333333;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--secondary);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+    
+    .form-container {
+      background: var(--secondary);
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+      width: 380px;
+      text-align: center;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .logo-icon {
+      width: 50px;
+      height: 50px;
+      background-color: var(--primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+    }
+    
+    .logo-icon i {
+      font-size: 1.8rem;
+      color: var(--secondary);
+    }
+    
+    .logo-text {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    
+    .logo-text span {
+      color: var(--primary);
+    }
+    
+    h2 {
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+    
+    input {
+      width: 100%;
+      padding: 1rem;
+      margin: 0.5rem 0;
+      border: 2px solid #eee;
+      border-radius: 8px;
+      font-family: 'Poppins';
+      transition: all 0.3s;
+    }
+    
+    input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+    
+    button {
+      width: 100%;
+      padding: 1rem;
+      background-color: var(--primary);
+      color: var(--secondary);
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: all 0.3s;
+    }
+    
+    button:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    .welcome-message {
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    .loading-dots {
+      display: inline-flex;
+      margin-top: 1rem;
+    }
+    
+    .loading-dots span {
+      width: 8px;
+      height: 8px;
+      margin: 0 4px;
+      background-color: var(--primary);
+      border-radius: 50%;
+      display: inline-block;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+    
+    .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+    
+    @media (max-width: 480px) {
+      .form-container {
+        width: 90%;
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container" id="formContainer">
+    <!-- Content will be loaded dynamically -->
+  </div>
+
+  <script>
+    // Check if user exists
+    const userData = JSON.parse(localStorage.getItem('studyFlowUser'));
+    
+    // Show appropriate UI
+    const formContainer = document.getElementById('formContainer');
+    
+    if (userData?.email) {
+      // Auto-login existing user
+      formContainer.innerHTML = `
+        <div class="logo-container">
+          <div class="logo-icon">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div class="logo-text">Study<span>Flow</span></div>
+        </div>
+        <div class="welcome-message">
+          <h2>Welcome back, ${userData.username}!</h2>
+          <p>Taking you to your dashboard</p>
+          <div class="loading-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      `;
+      
+      setTimeout(() => {
+        window.location.href = 'home.html';
+      }, 2000);
+    } else {
+      // Show login form for new users
+      formContainer.innerHTML = `
+        <div class="logo-container">
+          <div class="logo-icon">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div class="logo-text">Study<span>Flow</span></div>
+        </div>
+        <h2>First Time Login</h2>
+        <form id="loginForm">
+          <input type="text" id="username" placeholder="Username" required>
+          <input type="email" id="email" placeholder="Email" required>
+          <button type="submit">Get Started</button>
+        </form>
+      `;
+      
+      // Handle form submission
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        
+        // Save user data permanently
+        localStorage.setItem('studyFlowUser', JSON.stringify({
+          username,
+          email,
+          firstLogin: new Date().toISOString()
+        }));
+        
+        // Show loading state
+        formContainer.innerHTML = `
+          <div class="logo-container">
+            <div class="logo-icon">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="logo-text">Study<span>Flow</span></div>
+          </div>
+          <div class="welcome-message">
+            <h2>Setting up your account</h2>
+            <div class="loading-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        `;
+        
+        // Submit to Basin (fires-and-forgets)
+        fetch('https://usebasin.com/f/9dff51c2e767', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ username, email })
+        }).catch(() => {}); // Silently fail if needed
+        
+        // Redirect after short delay
+        setTimeout(() => {
+          window.location.href = 'home.html';
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

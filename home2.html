@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StudyFlow - Choose Your Path</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a0ca3;
+      --primary-light: rgba(67, 97, 238, 0.1);
+      --secondary: #FFFFFF;
+      --text: #333333;
+      --text-medium: #666;
+      --light-gray: #F5F5F5;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+      --glow: 0 5px 20px rgba(67, 97, 238, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--secondary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      touch-action: manipulation;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating bubbles background */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><circle cx="20" cy="20" r="3" fill="%234361ee" opacity="0.05"/><circle cx="80" cy="20" r="4" fill="%234361ee" opacity="0.05"/><circle cx="50" cy="50" r="2" fill="%234361ee" opacity="0.05"/><circle cx="30" cy="80" r="3" fill="%234361ee" opacity="0.05"/><circle cx="70" cy="70" r="2" fill="%234361ee" opacity="0.05"/></svg>');
+      background-size: 200px 200px;
+      z-index: -1;
+      animation: bubbleMove 20s linear infinite;
+    }
+    
+    @keyframes bubbleMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 200px 200px; }
+    }
+
+    /* Page load animation */
+    body.loaded {
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      text-align: center;
+      padding: 40px 30px;
+      position: relative;
+      z-index: 2;
+      border: 1px solid rgba(67, 97, 238, 0.1);
+      transform: scale(0.95);
+      opacity: 0;
+      animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    
+    @keyframes scaleIn {
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+    }
+
+    /* Logo Styles */
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+      transition: transform 0.3s ease;
+    }
+
+    .logo-container:hover {
+      transform: scale(1.05);
+    }
+
+    .logo-icon {
+      width: 50px;
+      height: 50px;
+      background-color: var(--primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+
+    .logo-icon::before {
+      content: '';
+      position: absolute;
+      width: 150%;
+      height: 150%;
+      background: linear-gradient(
+        45deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+      );
+      transform: rotate(45deg);
+      animation: shine 3s infinite;
+    }
+
+    @keyframes shine {
+      0% { left: -100%; }
+      20% { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    .logo-icon i {
+      font-size: 1.8rem;
+      color: var(--secondary);
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .logo-container:hover .logo-icon i {
+      transform: scale(1.1);
+    }
+
+    .logo-text {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .logo-text span {
+      color: var(--primary);
+      position: relative;
+    }
+
+    .logo-text span::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--primary);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+
+    .logo-container:hover .logo-text span::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    /* Title Styles */
+    h1 {
+      color: var(--primary);
+      margin-bottom: 10px;
+      font-size: 2.2rem;
+      font-weight: 700;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.2s forwards;
+      position: relative;
+      display: inline-block;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px;
+      opacity: 0.5;
+    }
+
+    .tagline {
+      color: var(--text-medium);
+      margin-bottom: 40px;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.4s forwards;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* Tab Buttons Container */
+    .tabs-container {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.6s forwards;
+    }
+
+    /* Tab Button Styles */
+    .tab-btn {
+      width: 400px;
+      height: 300px;
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      color: var(--text-dark);
+      border: none;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(67, 97, 238, 0.1);
+    }
+
+    .tab-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .tab-btn:hover::before {
+      transform: scaleX(1);
+    }
+
+    .tab-btn:active {
+      transform: translateY(-5px);
+    }
+
+    .tab-icon {
+      width: 100px;
+      height: 100px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 25px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-icon::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 70%);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover .tab-icon {
+      background: var(--primary-light);
+      transform: scale(1.1);
+    }
+
+    .tab-btn:hover .tab-icon::before {
+      opacity: 1;
+      transform: scale(1.5);
+    }
+
+    .tab-icon i {
+      font-size: 2.5rem;
+      color: var(--primary);
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover .tab-icon i {
+      transform: scale(1.1);
+      color: var(--primary-dark);
+    }
+
+    .tab-title {
+      font-weight: 600;
+      font-size: 1.7rem;
+      margin-bottom: 15px;
+      color: var(--primary);
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover .tab-title {
+      color: var(--primary-dark);
+    }
+
+    .tab-desc {
+      font-size: 1.1rem;
+      color: var(--text-medium);
+      line-height: 1.6;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover .tab-desc {
+      color: var(--text);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      color: var(--text-medium);
+      font-size: 0.9rem;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.8s forwards;
+      text-align: center;
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer a:hover {
+      color: var(--primary-dark);
+      text-decoration: underline;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 900px) {
+      .container {
+        max-width: 700px;
+        padding: 35px 25px;
+      }
+      
+      .tabs-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+        max-width: 500px;
+      }
+      
+      .tab-btn {
+        width: 100%;
+        height: 280px;
+        padding: 30px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 30px 20px;
+        border-radius: var(--radius-md);
+      }
+      
+      .logo-icon {
+        width: 40px;
+        height: 40px;
+      }
+      
+      .logo-icon i {
+        font-size: 1.5rem;
+      }
+      
+      .logo-text {
+        font-size: 1.5rem;
+      }
+      
+      h1 {
+        font-size: 1.9rem;
+      }
+      
+      h1::after {
+        width: 40px;
+        height: 2px;
+        bottom: -3px;
+      }
+      
+      .tagline {
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+      }
+      
+      .tab-btn {
+        height: 250px;
+        padding: 25px;
+      }
+      
+      .tab-icon {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+      }
+      
+      .tab-icon i {
+        font-size: 2rem;
+      }
+      
+      .tab-title {
+        font-size: 1.5rem;
+      }
+      
+      .tab-desc {
+        font-size: 1rem;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="container" id="mainContainer">
+    <!-- Logo Section -->
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <div class="logo-text">Study<span>Flow</span></div>
+    </div>
+    
+    <!-- Title Section -->
+    <h1>Choose Your Path</h1>
+    
+    <!-- Tagline Section -->
+    <div class="tagline">
+      Select your learning journey to unlock knowledge and accelerate your academic success
+    </div>
+    
+    <!-- Tab Buttons Container -->
+    <div class="tabs-container">
+      <button class="tab-btn" id="notesBtn">
+        <div class="tab-icon">
+          <i class="fas fa-book-open"></i>
+        </div>
+        <h3 class="tab-title">Study Notes</h3>
+        <p class="tab-desc">Access premium study materials, organized notes, and curated resources for all subjects and academic levels</p>
+      </button>
+      
+      <button class="tab-btn" id="aiBtn">
+        <div class="tab-icon">
+          <i class="fas fa-robot"></i>
+        </div>
+        <h3 class="tab-title">AI Assistant</h3>
+        <p class="tab-desc">Get instant help, personalized explanations, and 24/7 support from our intelligent AI tutor</p>
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Need help deciding? <a href="#">Compare features</a> or <a href="mailto:studyflowpk.com@gmail.com">contact support</a></p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add loaded class to body when page is fully loaded
+      document.body.classList.add('loaded');
+
+      // Button click handlers with ripple effect
+      const notesBtn = document.getElementById('notesBtn');
+      const aiBtn = document.getElementById('aiBtn');
+
+      function createRipple(event) {
+        const button = event.currentTarget;
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        button.appendChild(ripple);
+        
+        // Get click position
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = event.clientX - rect.left - size/2;
+        const y = event.clientY - rect.top - size/2;
+        
+        // Position ripple and animate
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        
+        // Remove ripple after animation
+        setTimeout(() => {
+          ripple.remove();
+        }, 600);
+      }
+
+      function handleButtonClick(destination) {
+        // Create ripple effect
+        createRipple(event);
+        
+        // Redirect after ripple animation completes
+        setTimeout(() => {
+          window.location.href = destination;
+        }, 500);
+      }
+
+      notesBtn.addEventListener('click', (e) => {
+        createRipple(e);
+        setTimeout(() => {
+          window.location.href = 'notes.html';
+        }, 500);
+      });
+
+      aiBtn.addEventListener('click', (e) => {
+        createRipple(e);
+        setTimeout(() => {
+          window.location.href = 'ai.html';
+        }, 500);
+      });
+    });
+
+    // Add ripple effect styles
+    const style = document.createElement('style');
+    style.textContent = `
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.7);
+        transform: scale(0);
+        animation: ripple 0.6s linear;
+        pointer-events: none;
+      }
+      
+      @keyframes ripple {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StudyFlow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3a0ca3;
+      --primary-light: #4361ee;
+      --primary-lighter: rgba(58, 12, 163, 0.1);
+      --accent: #1D4ED8;
+      --accent-light: rgba(29, 78, 216, 0.1);
+      --text-dark: #1F2937;
+      --text-medium: #4B5563;
+      --text-light: #FFFFFF;
+      --text-secondary: #60A5FA;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+      --glow: 0 5px 20px rgba(58, 12, 163, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --bg-color: #3a0ca3;
+      --chat-bg: #F8FAFC;
+      --bot-bubble: #EFF6FF;
+      --user-bubble: #3a0ca3;
+      --primary-dark: #1D4ED8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #fafafa;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 100%;
+      height: 100vh;
+      background: var(--chat-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 0;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      border: 1px solid rgba(58, 12, 163, 0.1);
+    }
+
+    @media (min-width: 500px) {
+      .chat-container {
+        max-width: 500px;
+        height: 90vh;
+        border-radius: var(--radius-lg);
+      }
+      body {
+        padding: 20px;
+      }
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: var(--text-light);
+      text-align: center;
+      font-size: 1.2rem;
+      padding: 1.25rem;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .home-btn {
+      position: absolute;
+      left: 15px;
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .back-float-btn {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: var(--transition);
+    }
+
+    .back-float-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    .back-float-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 15px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--chat-bg);
+      background-image: radial-gradient(circle at 1px 1px, rgba(58, 12, 163, 0.05) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      animation: fadeIn 0.3s ease;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      box-shadow: var(--shadow-sm);
+      word-wrap: break-word;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .bot-message {
+      background: var(--bot-bubble);
+      color: var(--text-dark);
+      align-self: flex-start;
+      border-bottom-left-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(58, 12, 163, 0.1);
+    }
+
+    .bot-message::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      background: var(--bot-bubble);
+      transform: rotate(45deg);
+      border-left: 1px solid rgba(58, 12, 163, 0.1);
+      border-bottom: 1px solid rgba(58, 12, 163, 0.1);
+      z-index: -1;
+    }
+
+    .user-message {
+      background: linear-gradient(135deg, var(--user-bubble) 0%, var(--primary-light) 100%);
+      color: var(--text-light);
+      align-self: flex-end;
+      border-bottom-right-radius: var(--radius-sm);
+      box-shadow: 0 2px 8px rgba(58, 12, 163, 0.3);
+    }
+
+    .typing {
+      width: 60px;
+      height: 32px;
+      background: var(--bot-bubble);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(58, 12, 163, 0.1);
+      position: relative;
+    }
+
+    .typing::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      background: var(--bot-bubble);
+      transform: rotate(45deg);
+      border-left: 1px solid rgba(58, 12, 163, 0.1);
+      border-bottom: 1px solid rgba(58, 12, 163, 0.1);
+      z-index: -1;
+    }
+
+    .typing span {
+      width: 8px;
+      height: 8px;
+      background: var(--primary-dark);
+      border-radius: 50%;
+      animation: bounce 0.8s infinite ease-in-out alternate;
+      opacity: 0.7;
+    }
+
+    .typing span:nth-child(1) { animation-delay: 0s; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0% { transform: translateY(0) scale(1); opacity: 0.7; }
+      100% { transform: translateY(-5px) scale(1.1); opacity: 1; }
+    }
+
+    .input-container {
+      display: flex;
+      padding: 15px;
+      background: white;
+      border-top: 1px solid rgba(58, 12, 163, 0.1);
+      position: sticky;
+      bottom: 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(58, 12, 163, 0.3);
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(58, 12, 163, 0.2);
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: var(--text-light);
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin-left: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(58, 12, 163, 0.4);
+    }
+
+    .send-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(58, 12, 163, 0.4);
+    }
+
+    .send-btn:active {
+      transform: translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: rgba(58, 12, 163, 0.05);
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(58, 12, 163, 0.2);
+      border-radius: 3px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+      background: rgba(58, 12, 163, 0.3);
+    }
+
+    @media (max-width: 500px) {
+      .message {
+        max-width: 90%;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+      }
+      
+      .chat-input {
+        padding: 10px 16px;
+      }
+
+      .chat-header {
+        font-size: 1.1rem;
+        padding: 1rem;
+      }
+
+      .input-container {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <button class="home-btn" onclick="window.location.href='home2.html'">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+      </button>
+      StudyFlow
+    </div>
+    <div id="messages" class="chat-messages"></div>
+    <div class="input-container">
+      <input id="user-input" class="chat-input" placeholder="Type a message..." autofocus />
+      <button id="send-btn" class="send-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Back Button -->
+  <button class="back-float-btn" onclick="window.location.href='home2.html'">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+      <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+    </svg>
+  </button>
+
+  <script src="https://js.puter.com/v2/"></script>
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function append(msg, cls) {
+      const d = document.createElement('div');
+      d.className = `message ${cls}`;
+      d.innerText = msg;
+      messagesEl.appendChild(d);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function createTypingIndicator() {
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      return typing;
+    }
+
+    function appendTyping() {
+      const typing = createTypingIndicator();
+      typing.classList.add('message', 'bot-message');
+      messagesEl.appendChild(typing);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    
+    function removeTyping() {
+      const typing = messagesEl.querySelector('.typing');
+      if (typing) typing.remove();
+    }
+
+    async function askPuter(question) {
+      appendTyping();
+      try {
+        const resp = await puter.ai.chat(question, {
+          model: 'gpt-4.1-nano'
+        });
+        removeTyping();
+        append(resp, 'bot-message');
+      } catch {
+        removeTyping();
+        append("Error contacting AI.", 'bot-message');
+      }
+    }
+
+    // Initial welcome message
+    append("Hello! I'm your StudyFlow assistant. How can I help you today?", 'bot-message');
+
+    // Auto-focus the input field
+    window.onload = function() {
+      userInput.focus();
+    };
+
+    sendBtn.onclick = () => {
+      const txt = userInput.value.trim();
+      if (!txt) return;
+      append(txt, 'user-message');
+      userInput.value = '';
+      userInput.focus();
+      askPuter(txt);
+    };
+
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+  </script>
+</body>
+</html>
